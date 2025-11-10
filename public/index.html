@@ -1,0 +1,536 @@
+<!doctype html>
+<!-- Khai báo loại tài liệu HTML5 -->
+<html lang="vi">
+<!-- Thẻ HTML gốc, lang="vi" để báo trình duyệt đây là trang tiếng Việt -->
+<head>
+  <!-- Phần head chứa thông tin meta và style cho trang web -->
+  <meta charset="utf-8" />
+  <!-- Khai báo bảng mã ký tự UTF-8 để hiển thị tiếng Việt đúng -->
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <!-- Viewport meta tag để trang web responsive trên mobile, scale=1 để không zoom -->
+  <title>AI Interview Questions Generator</title>
+  <!-- Tiêu đề trang hiển thị trên tab trình duyệt -->
+  <style>
+    /* ===== CSS Variables (Biến CSS) ===== */
+    /* Định nghĩa các biến màu sắc và style dùng chung trong toàn bộ trang */
+    :root{
+      --bg:#f5f7fb; /* Màu nền chính - xám nhạt */
+      --card:#ffffff; /* Màu nền card - trắng */
+      --text:#1e293b; /* Màu chữ chính - xám đậm */
+      --muted:#64748b; /* Màu chữ phụ - xám vừa */
+      --primary:#2563eb; /* Màu chính - xanh dương */
+      --primary-600:#1d4ed8; /* Màu chính đậm hơn - xanh dương đậm */
+      --primary-100:#e0e7ff; /* Màu chính nhạt - xanh dương nhạt */
+      --ring:#c7d2fe; /* Màu viền khi focus - xanh nhạt */
+      --success:#16a34a; /* Màu thành công - xanh lá */
+      --danger:#ef4444; /* Màu lỗi - đỏ */
+      --shadow: 0 10px 25px rgba(15,23,42,.08); /* Đổ bóng cho card */
+      --radius:14px; /* Bo góc mặc định */
+      --border:#eef2ff; /* Màu viền - xanh nhạt */
+      --chip:#eff6ff; /* Màu nền badge - xanh rất nhạt */
+      --chip-bd:#dbeafe; /* Màu viền badge - xanh nhạt */
+    }
+    /* Reset box-sizing cho tất cả elements - padding và border tính vào width */
+    *{box-sizing:border-box}
+    /* Style cho html và body */
+    html,body{
+      height:100%; /* Chiều cao 100% viewport */
+      margin:0; /* Bỏ margin mặc định */
+      /* Font chữ: ưu tiên system font, fallback về các font phổ biến */
+      font-family: ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, "Helvetica Neue", Arial, "Noto Sans", "Liberation Sans", sans-serif;
+      color:var(--text); /* Màu chữ dùng biến --text */
+      /* Nền gradient từ trên xuống: từ #f8fafc sang #eef2ff */
+      background:linear-gradient(180deg, #f8fafc 0%, #eef2ff 100%);
+    }
+    /* Container chính - giới hạn độ rộng tối đa và căn giữa */
+    .wrap{ max-width: 880px; margin: 28px auto; padding: 0 18px; }
+    /* Card chứa form - nền trắng, bo góc, đổ bóng, có viền */
+    .card{ background:var(--card); border-radius: var(--radius); box-shadow: var(--shadow); padding: 28px; border: 1px solid var(--border); }
+    /* Tiêu đề - dùng flexbox để căn chỉnh, font size responsive */
+    .title{ display:flex; gap:12px; align-items:center; margin:0 0 6px; font-size: clamp(22px, 2.2vw, 28px); font-weight: 800; }
+    /* Icon emoji trong tiêu đề - căn giữa, bo góc, nền xanh nhạt */
+    .title .em{ display:grid; place-items:center; width:40px;height:40px;border-radius:12px; background:var(--primary-100); color:var(--primary); font-size:20px; }
+    /* Phụ đề - màu xám nhạt */
+    .sub{ margin:0 0 18px; color:var(--muted) }
+    /* Mỗi row trong form - dùng grid layout, có khoảng cách giữa các elements */
+    .row{ display:grid; gap:14px; margin: 14px 0 }
+    /* Label - chữ đậm, hiển thị block, có margin dưới */
+    label{ font-weight: 700; display:block; margin-bottom:6px }
+    /* Dấu * bắt buộc - màu đỏ */
+    .req{ color:var(--danger) }
+    /* Input, select, textarea - style chung */
+    input, select, textarea{
+      width:100%; /* Chiếm 100% chiều rộng */
+      border:1px solid #e5e7eb; /* Viền xám nhạt */
+      border-radius:10px; /* Bo góc */
+      padding: 12px 14px; /* Padding bên trong */
+      font-size: 15px; /* Cỡ chữ */
+      outline:none; /* Bỏ viền mặc định khi focus */
+      /* Hiệu ứng chuyển đổi mượt mà khi thay đổi border và box-shadow */
+      transition: .15s border-color, .15s box-shadow; background:#fff;
+    }
+    /* Khi focus vào input/select/textarea - đổi màu viền và thêm shadow */
+    input:focus, select:focus, textarea:focus{ border-color: var(--ring); box-shadow: 0 0 0 4px rgba(199,210,254,.6); }
+    /* Textarea - chiều cao tối thiểu, cho phép resize theo chiều dọc */
+    textarea{ min-height: 140px; resize: vertical; line-height:1.5 }
+    /* Hint text nhỏ - màu xám, hiển thị block, có margin trên */
+    small.hint{ color:var(--muted); display:block; margin-top:6px }
+    /* Khu vực chứa button - flexbox, có khoảng cách, căn giữa items */
+    .actions{ margin-top: 20px; display:flex; gap:12px; align-items:center; }
+    /* Button - nền xanh, chữ trắng, bo góc tròn, có shadow */
+    button{
+      background:var(--primary); color:white; border:none; padding: 12px 18px; border-radius: 999px; font-weight: 700; letter-spacing:.2px;
+      cursor:pointer; /* Con trỏ chuột thành bàn tay khi hover */
+      /* Hiệu ứng chuyển đổi mượt mà khi hover */
+      transition:.15s background, .15s transform; display:inline-flex; gap:10px; align-items:center; box-shadow: 0 8px 22px rgba(37,99,235,.2);
+    }
+    /* Khi hover button - đổi màu nền đậm hơn */
+    button:hover{ background:var(--primary-600) }
+    /* Button bị disabled - giảm độ đậm, không cho click, bỏ shadow */
+    button:disabled{ opacity:.7; cursor:not-allowed; filter: grayscale(.1); box-shadow:none; }
+
+    /* Spinner loading - vòng tròn quay, border trắng mờ, chỉ border-top có màu trắng đậm */
+    .spinner{ width:16px;height:16px;border:2px solid rgba(255,255,255,.5); border-top-color:#fff;border-radius:50%; animation:spin .7s linear infinite }
+    /* Animation quay spinner - từ 0 độ quay đến 360 độ */
+    @keyframes spin{to{transform:rotate(360deg)}}
+
+    /* ===== Result UI (TABLE) ===== */
+    /* Khu vực hiển thị kết quả - nền trắng, có viền, bo góc, padding */
+    .output{ margin-top:22px; background:#fff; border:1px solid var(--border); border-radius:14px; padding:16px; }
+    /* Thông báo thành công - màu xanh lá, chữ đậm */
+    .ok{ color:var(--success); font-weight:700; margin:0 0 6px }
+    /* Thông báo lỗi - màu đỏ, chữ đậm */
+    .err{ color:var(--danger); font-weight:700; margin:0 0 6px }
+    /* Text phụ - màu xám */
+    .muted{ color:var(--muted) }
+
+    /* Toolbar - flexbox, cho phép wrap, có khoảng cách, căn đều 2 bên */
+    .toolbar{ display:flex; flex-wrap:wrap; gap:10px; justify-content:space-between; align-items:center; margin:8px 0 14px; }
+    /* Toolbar bên trái - flexbox, có khoảng cách */
+    .toolbar-left{ display:flex; gap:8px; align-items:center; }
+    /* Toolbar bên phải - flexbox, có khoảng cách */
+    .toolbar-right{ display:flex; gap:8px; align-items:center; }
+    /* Button ghost - nền trắng, chữ xanh, có viền, không có shadow */
+    .btn-ghost{ background:#fff; color:var(--primary); border:1px solid var(--chip-bd); box-shadow:none; padding:10px 14px; border-radius:999px; font-weight:700 }
+    /* Khi hover button ghost - đổi nền xám nhạt */
+    .btn-ghost:hover{ background:#f8fafc }
+
+    /* Wrapper bảng câu hỏi - có viền, bo góc, ẩn phần tràn ra ngoài */
+    .qtable-wrap{ border:1px solid var(--border); border-radius:12px; overflow:hidden; }
+    /* Bảng câu hỏi - chiếm 100% width, border collapse riêng biệt */
+    .qtable{ width:100%; border-collapse:separate; border-spacing:0; }
+    /* Header của bảng - nền xám nhạt, chữ đậm, căn trái, padding, có viền dưới */
+    .qtable thead th{
+      background:#f8fafc;
+      color:#0f172a;
+      font-weight:800;
+      text-align:left;
+      padding:14px 16px;
+      font-size:14px;
+      border-bottom:1px solid var(--border);
+    }
+    /* Cell trong body bảng - padding, căn trên, có viền dưới */
+    .qtable tbody td{
+      padding:16px;
+      vertical-align:top;
+      border-bottom:1px solid var(--border);
+      font-size:15px;
+    }
+    /* Khi hover vào row - đổi màu nền */
+    .qtable tbody tr:hover{ background:#fafbff }
+    /* Cột đầu tiên (#) - độ rộng cố định 54px */
+    .qtable th:first-child, .qtable td:first-child{ width:54px }
+    /* Cột thứ 2 (Loại) - độ rộng cố định 120px */
+    .qtable th:nth-child(2), .qtable td:nth-child(2){ width:120px }
+
+    /* badge - hiển thị loại câu hỏi (Technical, Behavioral, Scenario) */
+    .badge{
+      display:inline-flex; /* Flexbox inline */
+      align-items:center; /* Căn giữa items */
+      gap:6px; /* Khoảng cách giữa dot và text */
+      font-size:12px; font-weight:700; padding:4px 10px;
+      border-radius:999px; /* Bo góc tròn */
+      border:1px solid var(--chip-bd);
+      background:#eff6ff; color:#2563eb; /* Nền xanh nhạt, chữ xanh */
+    }
+    /* Dot trong badge - chấm tròn màu xanh */
+    .dot{ width:8px;height:8px;border-radius:999px;background:#2563eb }
+    /* Badge cho loại Behavioral - màu cam */
+    .type-behavioral .badge{ background:#fff7ed; border-color:#fed7aa; color:#c2410c }
+    .type-behavioral .dot{ background:#f59e0b }
+    /* Badge cho loại Scenario - màu xanh lá */
+    .type-scenario .badge{ background:#ecfdf5; border-color:#bbf7d0; color:#065f46 }
+    .type-scenario .dot{ background:#10b981 }
+
+    /* Media query cho màn hình nhỏ hơn 720px - responsive design */
+    @media (max-width:720px){
+      /* Trên mobile, cột Loại tự động điều chỉnh độ rộng */
+      .qtable th:nth-child(2), .qtable td:nth-child(2){ width:auto }
+    }
+  </style>
+</head>
+<body>
+  <!-- Body chứa toàn bộ nội dung hiển thị trên trang -->
+  <div class="wrap">
+    <!-- Container chính giới hạn độ rộng và căn giữa -->
+    <div class="card">
+      <!-- Card chứa form và kết quả -->
+      <h1 class="title">
+        <!-- Tiêu đề chính của trang -->
+        <span class="em">📋</span>
+        <!-- Icon emoji -->
+        AI Interview Questions Generator
+      </h1>
+      <p class="sub">Tạo câu hỏi phỏng vấn chuyên nghiệp trong vài giây</p>
+      <!-- Phụ đề mô tả chức năng -->
+
+      <form id="form">
+        <!-- Form chứa các input để nhập thông tin ứng viên -->
+        <div class="row">
+          <!-- Row chứa input tên ứng viên -->
+          <label for="name">Tên ứng viên <span class="req">*</span></label>
+          <!-- Label với dấu * bắt buộc -->
+          <input id="name" name="name" type="text" placeholder="VD: Nguyen Van A" required />
+          <!-- Input text để nhập tên, required = bắt buộc phải điền -->
+        </div>
+
+        <div class="row">
+          <!-- Row chứa select vị trí ứng tuyển -->
+          <label for="position">Vị trí ứng tuyển <span class="req">*</span></label>
+          <!-- Label với dấu * bắt buộc -->
+          <select id="position" name="position" required>
+            <!-- Select dropdown để chọn vị trí, required = bắt buộc -->
+            <option value="">-- Chọn vị trí --</option>
+            <!-- Option mặc định -->
+            <option>Frontend Developer</option>
+            <!-- Option Frontend Developer -->
+            <option>Backend Developer</option>
+            <!-- Option Backend Developer -->
+            <option>Fullstack Developer</option>
+            <!-- Option Fullstack Developer -->
+            <option>QA/QC Engineer</option>
+            <!-- Option QA/QC Engineer -->
+            <option>DevOps Engineer</option>
+            <!-- Option DevOps Engineer -->
+            <option>Data Analyst</option>
+            <!-- Option Data Analyst -->
+            <option>Mobile Developer</option>
+            <!-- Option Mobile Developer -->
+            <option>Project Manager</option>
+            <!-- Option Project Manager -->
+          </select>
+        </div>
+
+        <div class="row">
+          <!-- Row chứa textarea kinh nghiệm -->
+          <label for="experience">Kinh nghiệm làm việc (Tóm tắt từ CV) <span class="req">*</span></label>
+          <!-- Label với dấu * bắt buộc -->
+          <textarea id="experience" name="experience" required
+            placeholder="VD:
+- 5 years working with Java/Spring Boot
+- Developed microservices architecture
+- Led team of 3 developers
+- Experience integrating third-party services"></textarea>
+          <!-- Textarea nhiều dòng để nhập kinh nghiệm, required = bắt buộc -->
+          <small class="hint">💡 Copy từ CV của ứng viên, tóm tắt các điểm quan trọng</small>
+          <!-- Hint text hướng dẫn người dùng -->
+        </div>
+
+        <div class="row">
+          <!-- Row chứa input kỹ năng -->
+          <label for="skills">Kỹ năng chính <span class="req">*</span></label>
+          <!-- Label với dấu * bắt buộc -->
+          <input id="skills" name="skills" type="text" required
+                 placeholder="VD: Java, Spring Boot, MySQL, Docker, REST API, Git" />
+          <!-- Input text để nhập kỹ năng, required = bắt buộc -->
+          <small class="hint">🧩 Liệt kê các kỹ năng kỹ thuật, ngôn ngữ lập trình, công cụ</small>
+          <!-- Hint text hướng dẫn người dùng -->
+        </div>
+
+        <div class="actions">
+          <!-- Khu vực chứa button submit -->
+          <button id="submitBtn" type="submit">
+            <!-- Button để submit form, type="submit" để submit form khi click -->
+            <span class="icon">💡</span> Tạo câu hỏi phỏng vấn
+            <!-- Icon và text trong button -->
+          </button>
+          <div id="state" class="muted"></div>
+          <!-- Div hiển thị trạng thái (đang gọi API, đã xong, ...) -->
+        </div>
+      </form>
+
+      <div id="result" class="output" hidden>
+        <!-- Div chứa kết quả, hidden = ẩn mặc định, chỉ hiện khi có kết quả -->
+        <p id="status" class="ok">Đã tạo câu hỏi thành công.</p>
+        <!-- Paragraph hiển thị trạng thái (thành công/lỗi) -->
+
+        <div class="toolbar">
+          <!-- Toolbar chứa thông tin meta về kết quả -->
+          <div class="toolbar-left muted" id="meta"></div>
+          <!-- Div hiển thị thống kê (tổng số câu hỏi, số câu từng loại) -->
+        </div>
+
+        <div id="listWrap"></div>
+        <!-- Div chứa bảng hiển thị danh sách câu hỏi (sẽ được render bằng JavaScript) -->
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // ===== JavaScript Code - Xử lý logic frontend =====
+    
+    // Hàm helper $ - viết tắt của document.querySelector để select element dễ dàng hơn
+    // Nhận vào selector string (s) và trả về element đầu tiên khớp với selector đó
+    const $ = (s) => document.querySelector(s);
+    
+    // Lấy các elements từ DOM bằng ID để sử dụng sau này
+    const form = $('#form'); // Form chứa các input
+    const submitBtn = $('#submitBtn'); // Button submit form
+    const state = $('#state'); // Div hiển thị trạng thái (đang gọi API...)
+    const out = $('#result'); // Div chứa kết quả
+    const statusEl = $('#status'); // Paragraph hiển thị status (thành công/lỗi)
+    const listWrap = $('#listWrap'); // Div chứa bảng câu hỏi
+    const metaEl = $('#meta'); // Div hiển thị thống kê (tổng số câu hỏi...)
+  
+    // Hàm setLoading: Bật/tắt trạng thái loading của form
+    // Nhận vào tham số on (boolean) - true = đang loading, false = không loading
+    function setLoading(on){
+      if(on){
+        // Khi đang loading: disable button, hiển thị spinner và text "Đang tạo..."
+        submitBtn.disabled = true; // Vô hiệu hóa button, không cho click
+        submitBtn.innerHTML = `<span class="spinner"></span> Đang tạo...`; // Thay nội dung button bằng spinner và text
+        state.textContent = 'mọi người pha cafe đợi nhé :))'; // Hiển thị text trạng thái
+      }else{
+        // Khi không loading: enable button, hiển thị lại nội dung ban đầu
+        submitBtn.disabled = false; // Bật lại button
+        submitBtn.innerHTML = `<span class="icon">💡</span> Tạo câu hỏi phỏng vấn`; // Khôi phục nội dung button ban đầu
+        state.textContent = ''; // Xóa text trạng thái
+      }
+    }
+  
+    // Hàm typeClass: Xác định class CSS dựa trên loại câu hỏi (type)
+    // Nhận vào string t (type của câu hỏi), trả về class name tương ứng
+    function typeClass(t=''){
+      // Chuyển type về chữ thường để so sánh không phân biệt hoa thường
+      const k = String(t).toLowerCase();
+      // Nếu type chứa từ "behavior" thì trả về class "type-behavioral"
+      if(k.includes('behavior')) return 'type-behavioral';
+      // Nếu type chứa từ "scenario" thì trả về class "type-scenario"
+      if(k.includes('scenario')) return 'type-scenario';
+      // Mặc định trả về class "type-technical"
+      return 'type-technical';
+    }
+  
+    // Hàm renderRows: Render danh sách câu hỏi thành bảng HTML
+    // Nhận vào mảng questions chứa các câu hỏi
+    function renderRows(questions){
+      // Kiểm tra nếu questions không phải là mảng hoặc mảng rỗng
+      if(!Array.isArray(questions) || !questions.length){
+        // Hiển thị thông báo không có câu hỏi
+        listWrap.innerHTML = `<p class="muted">Không có câu hỏi nào được trả về.</p>`;
+        metaEl.textContent = ''; // Xóa thống kê
+        return; // Dừng hàm
+      }
+      
+      // Đếm số lượng câu hỏi theo từng loại (Technical, Behavioral, Scenario)
+      // Sử dụng reduce để duyệt qua mảng questions và đếm
+      const counts = questions.reduce((m,q)=>{
+        // Lấy type của câu hỏi, chuyển về chữ thường
+        const t = (q.type||'').toLowerCase();
+        // Kiểm tra và tăng counter tương ứng
+        if(t.includes('behavior')) m.beh++; // Tăng counter Behavioral
+        else if(t.includes('scenario')) m.scn++; // Tăng counter Scenario
+        else m.tech++; // Mặc định tăng counter Technical
+        return m; // Trả về object counter
+      }, {tech:0, beh:0, scn:0}); // Khởi tạo object counter với giá trị 0
+      
+      // Hiển thị thống kê: tổng số câu hỏi và số lượng từng loại
+      metaEl.textContent = `Tổng ${questions.length} câu · Technical: ${counts.tech} · Behavioral: ${counts.beh} · Scenario: ${counts.scn}`;
+  
+      // Tạo HTML cho từng row trong bảng
+      // Sử dụng map để chuyển đổi mảng questions thành mảng HTML strings
+      const rows = questions.map(q=>{
+        const t = q.type || 'Question'; // Lấy type, mặc định là 'Question'
+        const cls = typeClass(t); // Lấy class CSS dựa trên type
+        // Lấy nội dung câu hỏi, thay thế ký tự xuống dòng \n thành thẻ <br>
+        const text = (q.question || '').replace(/\n/g,'<br>');
+        // Trả về HTML string cho một row trong bảng
+        return `
+          <tr class="${cls}">
+            <td>${q.no ?? ''}</td>
+            <!-- Cột số thứ tự -->
+            <td><span class="badge"><span class="dot"></span>${t}</span></td>
+            <!-- Cột loại câu hỏi với badge -->
+            <td>${text}</td>
+            <!-- Cột nội dung câu hỏi -->
+          </tr>
+        `;
+      }).join(''); // Nối tất cả các row thành một chuỗi HTML
+  
+      // Chèn HTML bảng vào listWrap
+      listWrap.innerHTML = `
+        <div class="qtable-wrap">
+          <!-- Wrapper bảng -->
+          <table class="qtable">
+            <!-- Bảng câu hỏi -->
+            <thead>
+              <!-- Header của bảng -->
+              <tr>
+                <th>#</th>
+                <!-- Cột số thứ tự -->
+                <th>Loại</th>
+                <!-- Cột loại câu hỏi -->
+                <th>Câu hỏi</th>
+                <!-- Cột nội dung câu hỏi -->
+              </tr>
+            </thead>
+            <tbody>${rows}</tbody>
+            <!-- Body chứa các row câu hỏi -->
+          </table>
+        </div>
+      `;
+    }
+  
+    // Hàm tryParseQuestionsFromRaw: Cố gắng parse JSON từ raw text trả về từ Gemini
+    // Nhận vào raw text, trả về mảng questions nếu parse thành công, null nếu thất bại
+    function tryParseQuestionsFromRaw(raw){
+      // Nếu raw rỗng hoặc null thì trả về null
+      if(!raw) return null;
+      // Chuyển raw sang string
+      let s = String(raw);
+  
+      // Ưu tiên tìm khối code fence ```json ... ```
+      // Sử dụng regex để tìm khối ```json ... ``` hoặc ``` ... ```
+      const m = s.match(/```(?:json)?\s*([\s\S]*?)\s*```/i);
+      // Nếu tìm thấy khối code fence thì lấy nội dung bên trong
+      if (m && m[1]) s = m[1].trim();
+      else {
+        // Nếu không có code fence, tìm từ dấu { đầu tiên đến } cuối cùng
+        const i = s.indexOf('{'); // Vị trí dấu { đầu tiên
+        const j = s.lastIndexOf('}'); // Vị trí dấu } cuối cùng
+        // Nếu tìm thấy cả { và } và } đứng sau {
+        if (i !== -1 && j !== -1 && j > i) s = s.slice(i, j+1).trim(); // Cắt chuỗi từ { đến }
+      }
+  
+      // Thử parse JSON lần đầu
+      try {
+        const obj = JSON.parse(s); // Parse chuỗi thành object
+        // Kiểm tra nếu object có property questions và là mảng
+        if (obj && Array.isArray(obj.questions)) return obj.questions; // Trả về mảng questions
+      } catch {}
+      // Nếu parse lỗi thì catch bỏ qua, tiếp tục thử cách khác
+  
+      // Sửa nhẹ: đổi backtick ` thành dấu ngoặc kép " và bỏ dấu phẩy thừa
+      // Một số trường hợp Gemini trả về JSON với backtick thay vì ngoặc kép
+      s = s.replace(/`/g, '"').replace(/,\s*([}\]])/g, '$1');
+      // Thử parse lại lần nữa
+      try {
+        const obj = JSON.parse(s); // Parse lại
+        // Kiểm tra nếu object có property questions và là mảng
+        if (obj && Array.isArray(obj.questions)) return obj.questions; // Trả về mảng questions
+      } catch {}
+      // Nếu vẫn lỗi thì trả về null
+  
+      return null; // Parse thất bại, trả về null
+    }
+  
+    // Hàm renderRawFallback: Hiển thị raw text khi không parse được JSON
+    // Nhận vào raw text từ server
+    function renderRawFallback(raw){
+      // Loại bỏ code fence ```json và ``` từ raw text
+      const cleaned = (raw||'').replace(/```json|```/g,'').trim();
+      // Hiển thị raw text trong thẻ <pre> để giữ nguyên định dạng
+      listWrap.innerHTML = `
+        <p class="muted">Server trả dữ liệu nguyên văn (raw). Có thể model trả JSON chưa chuẩn.</p>
+        <!-- Thông báo giải thích -->
+        <pre style="white-space:pre-wrap;background:#f8fafc;border:1px solid #e5e7eb;border-radius:10px;padding:12px;font-size:14px;">${cleaned}</pre>
+        <!-- Hiển thị raw text với style -->
+      `;
+      metaEl.textContent = ''; // Xóa thống kê
+    }
+  
+    // Event listener cho form submit
+    // Khi người dùng submit form (click button hoặc nhấn Enter)
+    form.addEventListener('submit', async (e) => {
+      // Ngăn chặn hành vi submit mặc định của form (tránh reload trang)
+      e.preventDefault();
+      // Kiểm tra validation của form, nếu không hợp lệ thì dừng
+      if (!form.reportValidity()) return;
+  
+      // Lấy dữ liệu từ các input trong form
+      // .value.trim() để lấy giá trị và bỏ khoảng trắng thừa ở đầu/cuối
+      const payload = {
+        name: $('#name').value.trim(), // Tên ứng viên
+        position: $('#position').value.trim(), // Vị trí ứng tuyển
+        experience: $('#experience').value.trim(), // Kinh nghiệm
+        skills: $('#skills').value.trim(), // Kỹ năng
+      };
+  
+      // Bật trạng thái loading
+      setLoading(true);
+      // Ẩn khu vực kết quả
+      out.hidden = true;
+  
+      // Gọi API bằng fetch (bất đồng bộ)
+      try{
+        // Gửi POST request đến endpoint /api/generate-questions
+        const res = await fetch('/api/generate-questions', {
+          method: 'POST', // Phương thức POST
+          headers: {'Content-Type':'application/json'}, // Header báo server gửi JSON
+          body: JSON.stringify(payload), // Chuyển payload thành JSON string
+        });
+  
+        // Parse response thành JSON object
+        // Nếu parse lỗi thì trả về object rỗng {}
+        const data = await res.json().catch(()=> ({}));
+  
+        // Kiểm tra nếu request thành công (res.ok) và có dữ liệu
+        if (res.ok && data && (Array.isArray(data.questions) || data.raw)) {
+          // Đặt class và text cho status là thành công
+          statusEl.className = 'ok';
+          statusEl.textContent = 'Đã tạo câu hỏi thành công.';
+  
+          // Kiểm tra nếu có mảng questions hợp lệ
+          if (Array.isArray(data.questions) && data.questions.length){
+            // Render bảng câu hỏi từ mảng questions
+            renderRows(data.questions);
+          } else {
+            // Nếu không có mảng questions, thử parse từ raw text
+            const parsedQs = tryParseQuestionsFromRaw(data.raw);
+            // Nếu parse thành công và có câu hỏi
+            if (parsedQs && parsedQs.length){
+              // Cập nhật status
+              statusEl.textContent = 'Đã xử lý dữ liệu từ phản hồi của AI thành công.';
+              // Render bảng câu hỏi từ parsed questions
+              renderRows(parsedQs);
+            } else {
+              // Nếu không parse được, hiển thị raw text
+              renderRawFallback(data.raw);
+            }
+          }
+          // Hiển thị khu vực kết quả
+          out.hidden = false;
+        } else {
+          // Nếu request không thành công, throw error
+          throw new Error((data && data.error) || 'Không tạo được câu hỏi.');
+        }
+      } catch(err){
+        // Bắt lỗi nếu có
+        // Đặt class và text cho status là lỗi
+        statusEl.className = 'err';
+        statusEl.textContent = 'Lỗi: ' + (err.message || 'Không xác định');
+        // Xóa nội dung bảng và thống kê
+        listWrap.innerHTML = '';
+        metaEl.textContent = '';
+        // Hiển thị khu vực kết quả (để hiển thị thông báo lỗi)
+        out.hidden = false;
+      } finally{
+        // Luôn chạy phần này, dù thành công hay thất bại
+        // Tắt trạng thái loading
+        setLoading(false);
+      }
+    });
+  </script>  
+  
+</body>
+</html>
